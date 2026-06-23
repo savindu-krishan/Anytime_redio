@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sindu Radio - Continuous Sinhala Music & FM Radio Player</title>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-neon-night">
+    <!-- Background Animated Blobs -->
+    <div class="blob-container">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Main Glassmorphic Container -->
+    <main class="app-container">
+        <!-- Sidebar: Station List, Playlist & Lyrics -->
+        <aside class="app-sidebar">
+            <div class="sidebar-header">
+                <h2><i class="fa-solid fa-compact-disc spin-slow text-primary"></i> Navigation</h2>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="mode-tabs">
+                <button id="tab-fm" class="tab-btn active" onclick="switchMode('fm')">
+                    <i class="fa-solid fa-radio"></i> FM Radio
+                </button>
+                <button id="tab-playlist" class="tab-btn" onclick="switchMode('playlist')">
+                    <i class="fa-solid fa-music"></i> Sindu Station
+                </button>
+            </div>
+
+            <!-- Content Area for Lists -->
+            <div class="list-container">
+                <!-- FM Channels List -->
+                <div id="fm-list" class="list-content active">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="fm-search" placeholder="Search FM Radio..." oninput="filterFMChannels()">
+                    </div>
+                    <div class="channel-scroll" id="fm-channels-container">
+                        <!-- FM Channels dynamically inserted here -->
+                    </div>
+                </div>
+
+                <!-- Custom Playlist List -->
+                <div id="playlist-list" class="list-content">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="playlist-search" placeholder="Search Songs..." oninput="filterPlaylist()">
+                    </div>
+                    <div class="channel-scroll" id="playlist-container">
+                        <!-- Songs dynamically inserted here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Equalizer Widget (Collapsed/Expandable) -->
+            <div class="eq-widget card-glass">
+                <div class="eq-header" onclick="toggleEQ()">
+                    <span><i class="fa-solid fa-sliders"></i> Audio Equalizer</span>
+                    <i class="fa-solid fa-chevron-down" id="eq-arrow"></i>
+                </div>
+                <div class="eq-body hidden" id="eq-body">
+                    <div class="eq-slider-group">
+                        <label>Bass</label>
+                        <input type="range" id="eq-bass" min="-10" max="10" value="0" class="eq-slider" oninput="updateEQ()">
+                    </div>
+                    <div class="eq-slider-group">
+                        <label>Vocal</label>
+                        <input type="range" id="eq-vocal" min="-10" max="10" value="0" class="eq-slider" oninput="updateEQ()">
+                    </div>
+                    <div class="eq-slider-group">
+                        <label>Treble</label>
+                        <input type="range" id="eq-treble" min="-10" max="10" value="0" class="eq-slider" oninput="updateEQ()">
+                    </div>
+                    <div class="eq-preset-buttons">
+                        <button class="badge-btn active" onclick="setEQPreset('flat')">Flat</button>
+                        <button class="badge-btn" onclick="setEQPreset('bass')">Bass Boost</button>
+                        <button class="badge-btn" onclick="setEQPreset('vocal')">Clear Voice</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area: Player Display, Visualizer, Lyrics -->
+        <section class="player-main">
+            <!-- Header Settings / Theme Toggle -->
+            <header class="player-header">
+                <div class="branding">
+                    <h1>Sindu Radio <span class="badge badge-live" id="live-badge"><span class="pulse-dot"></span> LIVE</span></h1>
+                </div>
+                <div class="header-actions">
+                    <!-- Sleep Timer Trigger -->
+                    <button class="icon-btn" id="timer-trigger" onclick="toggleSleepTimerDrawer()" title="Set Sleep Timer">
+                        <i class="fa-solid fa-clock"></i>
+                        <span class="timer-countdown-badge hidden" id="timer-badge">--</span>
+                    </button>
+                    
+                    <!-- Theme Selector Toggle -->
+                    <div class="theme-dropdown">
+                        <button class="icon-btn" id="theme-trigger" title="Change Theme">
+                            <i class="fa-solid fa-palette"></i>
+                        </button>
+                        <div class="theme-menu card-glass">
+                            <button onclick="setTheme('theme-neon-night')" class="theme-opt active"><span class="dot neon-night"></span> Neon Night</button>
+                            <button onclick="setTheme('theme-sunset-gold')" class="theme-opt"><span class="dot sunset-gold"></span> Sunset Gold</button>
+                            <button onclick="setTheme('theme-emerald-calm')" class="theme-opt"><span class="dot emerald-calm"></span> Emerald Calm</button>
+                            <button onclick="setTheme('theme-cyberpunk-violet')" class="theme-opt"><span class="dot cyberpunk-violet"></span> Cyberpunk</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Main Display Area -->
+            <div class="display-panel">
+                <!-- Sleep Timer Drawer -->
+                <div class="sleep-timer-drawer card-glass hidden" id="timer-drawer">
+                    <h3><i class="fa-solid fa-clock"></i> Sleep Timer</h3>
+                    <p>Select when to automatically pause the music:</p>
+                    <div class="timer-options">
+                        <button class="timer-btn" onclick="setSleepTimer(15)">15 Min</button>
+                        <button class="timer-btn" onclick="setSleepTimer(30)">30 Min</button>
+                        <button class="timer-btn" onclick="setSleepTimer(45)">45 Min</button>
+                        <button class="timer-btn" onclick="setSleepTimer(60)">60 Min</button>
+                        <button class="timer-btn btn-danger" onclick="cancelSleepTimer()">Turn Off</button>
+                    </div>
+                    <div class="timer-status hidden" id="timer-status">
+                        Timer active: <span id="timer-countdown">00:00</span> remaining.
+                    </div>
+                </div>
+
+                <!-- Center Display: Album Art & Visualizer Overlay -->
+                <div class="center-stage">
+                    <div class="visualizer-wrapper">
+                        <!-- Canvas Visualizer -->
+                        <canvas id="visualizer-canvas"></canvas>
+                        
+                        <!-- Album Art / Radio Icon -->
+                        <div class="now-playing-art-container" id="art-container">
+                            <div class="glow-ring"></div>
+                            <img src="" alt="Album Art" id="player-art" class="album-art spin-slow playing-paused">
+                            <div class="vinyl-center"></div>
+                        </div>
+                    </div>
+
+                    <!-- Song / Station Metadata -->
+                    <div class="now-playing-meta">
+                        <h2 id="player-title">Welcome to Sindu Radio</h2>
+                        <p id="player-artist">Select a Live FM Radio or a Playlist song to begin streaming</p>
+                    </div>
+                </div>
+
+                <!-- Scrolling Lyrics Display (Only for Sindu Station playlist) -->
+                <div class="lyrics-drawer card-glass hidden" id="lyrics-drawer">
+                    <div class="lyrics-header">
+                        <span><i class="fa-solid fa-microphone-lines"></i> Sinhala Lyrics (ගීත පද)</span>
+                        <button class="badge-btn active-badge" onclick="toggleLyricsAutoscroll()"><i class="fa-solid fa-arrows-up-down"></i> Auto-Scroll</button>
+                    </div>
+                    <div class="lyrics-body" id="lyrics-body">
+                        <!-- Lyrics lines will be populated here -->
+                        <p class="lyric-prompt">Lyrics are available for custom playlist tracks</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Playback Controls -->
+            <div class="player-controls-panel card-glass">
+                <!-- Progress Bar (Only visible/active in Playlist mode) -->
+                <div class="progress-bar-container" id="progress-container">
+                    <span class="time-label" id="current-time">0:00</span>
+                    <div class="progress-track" id="progress-track" onclick="seekAudio(event)">
+                        <div class="progress-fill" id="progress-fill"></div>
+                        <div class="progress-handle" id="progress-handle"></div>
+                    </div>
+                    <span class="time-label" id="total-duration">0:00</span>
+                </div>
+
+                <!-- Control Buttons -->
+                <div class="control-row">
+                    <!-- Shuffle (Playlist mode) -->
+                    <button class="ctrl-btn secondary-btn" id="ctrl-shuffle" onclick="toggleShuffle()" title="Shuffle">
+                        <i class="fa-solid fa-shuffle"></i>
+                    </button>
+                    
+                    <!-- Skip Previous -->
+                    <button class="ctrl-btn secondary-btn" id="ctrl-prev" onclick="playPrevious()" title="Previous Track">
+                        <i class="fa-solid fa-backward-step"></i>
+                    </button>
+                    
+                    <!-- Play / Pause -->
+                    <button class="ctrl-btn main-play-btn" id="ctrl-play" onclick="togglePlay()" title="Play / Pause">
+                        <i class="fa-solid fa-play"></i>
+                    </button>
+                    
+                    <!-- Skip Next -->
+                    <button class="ctrl-btn secondary-btn" id="ctrl-next" onclick="playNext()" title="Next Track">
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                    
+                    <!-- Repeat (Playlist mode) -->
+                    <button class="ctrl-btn secondary-btn" id="ctrl-repeat" onclick="toggleRepeat()" title="Repeat">
+                        <i class="fa-solid fa-repeat"></i>
+                    </button>
+                </div>
+
+                <!-- Volume and Lyrics Toggle Row -->
+                <div class="extra-controls-row">
+                    <!-- Volume Controls -->
+                    <div class="volume-container">
+                        <button class="icon-btn volume-mute-btn" id="volume-icon" onclick="toggleMute()" title="Mute">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </button>
+                        <div class="volume-slider-track" id="volume-track" onclick="adjustVolume(event)">
+                            <div class="volume-slider-fill" id="volume-fill"></div>
+                            <div class="volume-slider-handle" id="volume-slider-handle"></div>
+                        </div>
+                    </div>
+
+                    <!-- Favorites Heart Toggle -->
+                    <button class="ctrl-btn secondary-btn" id="ctrl-fav" onclick="toggleFavorite()" title="Add to Favorites">
+                        <i class="fa-regular fa-heart"></i>
+                    </button>
+
+                    <!-- Lyrics Display Switcher -->
+                    <button class="badge-btn lyrics-toggle-btn hidden" id="lyrics-toggle-btn" onclick="toggleLyricsDrawer()">
+                        <i class="fa-solid fa-microphone-lines"></i> Lyrics
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- HTML Audio Element -->
+    <audio id="audio-player" crossorigin="anonymous"></audio>
+
+    <!-- Custom Logic Script -->
+    <script src="app.js"></script>
+</body>
+</html>
